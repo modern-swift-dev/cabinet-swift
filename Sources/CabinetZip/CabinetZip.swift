@@ -118,7 +118,9 @@ public extension Cabinet.Directory {
     ) throws {
         _ = try metadata()
         let sourcePath = url.resolvingSymlinksInPath().standardizedFileURL.path
-        let destinationPath = destination.url.resolvingSymlinksInPath().standardizedFileURL.path
+        // Symbolic links resolve only in a path that exists, and the archive usually does not yet.
+        let destinationPath = destination.url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
+            .appendingPathComponent(destination.name).path
         guard destinationPath != sourcePath, !destinationPath.hasPrefix(sourcePath == "/" ? "/" : sourcePath + "/") else {
             throw CabinetZipError.destinationInsideSource
         }
