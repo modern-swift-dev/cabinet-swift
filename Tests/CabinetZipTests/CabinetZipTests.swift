@@ -135,6 +135,23 @@ struct CabinetZipTests {
         }
     }
 
+    @Test func archiveCannotBeCreatedInsideSourceThroughSymbolicLink() throws {
+        try withDirectory { root in
+            let parent = try root.subdirectory(named: "parent")
+            try parent.create()
+            let alias = try root.subdirectory(named: "alias")
+            try FileManager.default.createSymbolicLink(at: alias.url, withDestinationURL: parent.url)
+            let source = try parent.subdirectory(named: "source")
+            try source.create()
+            let aliasedSource = try alias.subdirectory(named: "source")
+            for (directory, destination) in [(source, aliasedSource), (aliasedSource, source)] {
+                let archive = try destination.file(named: "archive.zip")
+                #expect(throws: CabinetZipError.destinationInsideSource) { try directory.zip(to: archive) }
+                #expect(!archive.exists)
+            }
+        }
+    }
+
     @Test func fileCannotReplaceItselfWithArchive() throws {
         try withDirectory { root in
             let file = try root.file(named: "source.txt")
