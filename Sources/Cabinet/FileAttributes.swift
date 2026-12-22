@@ -10,6 +10,11 @@ import Foundation
             }
         }
 
+        /// Sets whether the file is excluded from backups.
+        ///
+        /// A write with the `replace` policy creates a new file, so set this again after one.
+        ///
+        /// - throws: ``Cabinet/Error/expectedFile(_:)``, or a Foundation error.
         func setExcludedFromBackup(_ excluded: Bool) throws {
             try Cabinet.require(.typeRegular, at: url)
             var values = URLResourceValues()
@@ -26,6 +31,12 @@ import Foundation
             }
         }
 
+        /// Sets the file protection level. Whether it has an effect depends on the filesystem and
+        /// operating system.
+        ///
+        /// A write with the `replace` policy creates a new file, so set this again after one.
+        ///
+        /// - throws: ``Cabinet/Error/expectedFile(_:)``, or a Foundation error.
         func setFileProtection(_ protection: URLFileProtection) throws {
             try Cabinet.require(.typeRegular, at: url)
             try (url as NSURL).setResourceValue(protection, forKey: .fileProtectionKey)

@@ -4,17 +4,15 @@ Typed files and directories for Swift, with throwing I/O, explicit overwrite pol
 
 Cabinet extracts the file management utilities from SwiftLibs into a standalone package. The core `Cabinet` product provides local file and directory operations; `CabinetZip` adds ZIP support separately.
 
-This repository is preparing its first release. The API may change before 1.0.
-
 ## Installation
 
 Add the package to your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/modern-swift-dev/cabinet-swift.git", branch: "main")
+.package(url: "https://github.com/modern-swift-dev/cabinet-swift.git", from: "1.0.0")
 ```
 
-Add `.product(name: "Cabinet", package: "cabinet-swift")` to your target dependencies. Add `.product(name: "CabinetZip", package: "cabinet-swift")` when you need ZIP archives. Until a release is tagged, pin a commit for reproducible builds.
+Add `.product(name: "Cabinet", package: "cabinet-swift")` to your target dependencies. Add `.product(name: "CabinetZip", package: "cabinet-swift")` when you need ZIP archives.
 
 Cabinet requires Swift 6.3. Apple deployment targets start at iOS 18, macOS 15, tvOS 18, watchOS 11, and visionOS 2. Both products also support Linux. Apple file-protection and backup attributes are available only on Apple platforms. See [Package.swift](Package.swift) for the package configuration.
 

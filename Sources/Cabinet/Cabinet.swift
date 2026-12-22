@@ -15,17 +15,29 @@ public enum Cabinet {
 
     /// Whether directory queries descend into child directories.
     public enum Traversal: Sendable {
+        /// Only the immediate children of the directory.
         case shallow
+        /// All descendants. Symbolic links are not followed.
         case recursive
     }
 
     /// Errors specific to Cabinet. Foundation errors retain their underlying details.
     public enum Error: Swift.Error, Sendable {
+        /// The URL is not a file URL, or its path contains a null character.
         case invalidFileURL(URL)
+        /// A child name is empty, `.` or `..`, or contains `/`, `\` or a null character.
         case invalidName(String)
+        /// The item at the URL is not a regular file, for example a directory or a symbolic link.
+        /// A missing item throws a Foundation error instead.
         case expectedFile(URL)
+        /// The item at the URL is not a directory. A symbolic link to a directory counts as not one.
+        /// A missing item throws a Foundation error instead.
         case expectedDirectory(URL)
+        /// The directory is one that Cabinet does not remove, clear or move, such as `/`, the home
+        /// directory, the temporary directory, Documents or Caches.
         case protectedDirectory(URL)
+        /// The source and destination of an operation are the same item: the same path after resolving
+        /// symbolic links or, for files, two hard links to one file.
         case sameLocation(URL)
         /// Staged data could not be removed; includes an earlier operation failure, if any.
         case cleanupFailed(URL, operation: (any Swift.Error)?, cleanup: any Swift.Error)
@@ -33,10 +45,17 @@ public enum Cabinet {
 
     /// A snapshot of filesystem metadata. Missing attributes remain unavailable.
     public struct Metadata: Sendable {
+        /// The size in bytes that the filesystem reports. For a directory this does not include its
+        /// contents; use ``Cabinet/Directory/totalSize(_:)``.
         public let size: UInt64?
+        /// When the item was created, or `nil` when unavailable.
         public let creationDate: Date?
+        /// When the contents last changed, or `nil` when unavailable.
         public let modificationDate: Date?
+        /// When the contents were last accessed, or `nil` when unavailable. Filesystems do not have to
+        /// update it on every read.
         public let accessDate: Date?
+        /// When the metadata, such as permissions, last changed, or `nil` when unavailable.
         public let metadataChangeDate: Date?
     }
 }
