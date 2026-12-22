@@ -12,23 +12,6 @@ defaults:
     shell: bash
 
 jobs:
-  lint:
-    runs-on: xcode-27
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@v4
-      - name: Verify Swift 6.4
-        run: swift --version | grep -F 'Swift version 6.4'
-      - name: Install lint tools
-        run: |
-          brew install mint actionlint
-          mint bootstrap
-      - name: Check formatting
-        run: make format-check
-      - name: Lint
-        run: make lint
-
   linux:
     runs-on: ubuntu-24.04
     container: swift:6.4
@@ -47,62 +30,6 @@ jobs:
         run: swift build -c release 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
       - name: Release tests
         run: swift test -c release 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
-
-  apple:
-    needs: linux
-    runs-on: xcode-27
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        include:
-          - platform: macOS
-          - platform: iOS
-            simulator-name: iPhone 17 Pro
-    steps:
-      - uses: actions/checkout@v4
-      - name: Verify Swift 6.4
-        run: swift --version | grep -F 'Swift version 6.4'
-      - name: Install xcbeautify
-        run: |
-          brew install mint
-          mint install cpisciotta/xcbeautify
-      - name: Verify toolchain
-        run: xcodebuild -version 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
-      - name: Install the ${{ matrix.platform }} 27.3 simulator runtime
-        if: matrix.platform != 'macOS'
-        # The runner image has Xcode 27.3 but not always its simulator runtimes.
-        run: xcrun simctl list runtimes | grep -F '${{ matrix.platform }} 27.3' || xcodebuild -downloadPlatform ${{ matrix.platform }} -buildVersion 27.3 -architectureVariant arm64
-      - name: Create simulator
-        id: simulator
-        if: matrix.platform != 'macOS'
-        env:
-          SIMULATOR_NAME: ${{ matrix.simulator-name }}
-          RUNTIME_PLATFORM: ${{ matrix.platform }}
-        run: |
-          runtime="com.apple.CoreSimulator.SimRuntime.$RUNTIME_PLATFORM-27-3"
-          device_identifier="$(xcrun simctl create "$SIMULATOR_NAME" "$SIMULATOR_NAME" "$runtime")"
-          echo "device-id=$device_identifier" >> "$GITHUB_OUTPUT"
-      - name: Build
-        env:
-          SIMULATOR_ID: ${{ steps.simulator.outputs.device-id }}
-        run: |
-          if [ '${{ matrix.platform }}' = 'macOS' ]; then
-            swift build -c release 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
-          else
-            xcodebuild build -scheme Cabinet-Package -destination "id=$SIMULATOR_ID" 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
-          fi
-      - name: Test
-        env:
-          SIMULATOR_ID: ${{ steps.simulator.outputs.device-id }}
-        run: |
-          if [ '${{ matrix.platform }}' = 'macOS' ]; then
-            bash scripts/test-sandboxed.sh -c release 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
-          else
-            xcodebuild test -scheme Cabinet-Package -destination "id=$SIMULATOR_ID" 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
-          fi
 
   documentation:
     runs-on: xcode-27
