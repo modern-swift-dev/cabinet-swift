@@ -34,11 +34,16 @@ fi
 # Build outside the runtime sandbox: SwiftPM and the compiler use their own caches.
 swift build --build-tests -c "$configuration"
 binary_directory="$(swift build -c "$configuration" --show-bin-path)"
-test_bundle="$binary_directory/CabinetPackageTests.xctest/Contents/MacOS/CabinetPackageTests"
-if [[ ! -f "$test_bundle" ]]; then
-    echo "Expected Swift Testing bundle was not generated: $test_bundle" >&2
-    exit 1
-fi
+# Swift 6.4 builds one bundle per test target.
+test_bundles=()
+for target in CabinetTests CabinetZipTests; do
+    test_bundle="$binary_directory/$target.xctest/Contents/MacOS/$target"
+    if [[ ! -f "$test_bundle" ]]; then
+        echo "Expected Swift Testing bundle was not generated: $test_bundle" >&2
+        exit 1
+    fi
+    test_bundles+=("$test_bundle")
+done
 
 swift_binary="$(xcrun --find swift)"
 testing_helper="$(dirname "$swift_binary")/../libexec/swift/pm/swiftpm-testing-helper"
@@ -76,7 +81,11 @@ if /usr/bin/sandbox-exec -D "TEST_ROOT=$test_root" -p "$profile" \
     exit 1
 fi
 
-framework_directory="$(xcrun --sdk macosx --show-sdk-platform-path)/Developer/Library/Frameworks"
-/usr/bin/sandbox-exec -D "TEST_ROOT=$test_root" -p "$profile" \
-    /usr/bin/env "CABINET_TEST_ROOT=$test_root" "TMPDIR=$test_root/" "DYLD_FRAMEWORK_PATH=$framework_directory" \
-    "$testing_helper" --test-bundle-path "$test_bundle" --testing-library swift-testing
+platform_developer_directory="$(xcrun --sdk macosx --show-sdk-platform-path)/Developer"
+for test_bundle in "${test_bundles[@]}"; do
+    /usr/bin/sandbox-exec -D "TEST_ROOT=$test_root" -p "$profile" \
+        /usr/bin/env "CABINET_TEST_ROOT=$test_root" "TMPDIR=$test_root/" \
+        "DYLD_FRAMEWORK_PATH=$platform_developer_directory/Library/Frameworks" \
+        "DYLD_LIBRARY_PATH=$platform_developer_directory/usr/lib" \
+        "$testing_helper" --test-bundle-path "$test_bundle" --testing-library swift-testing
+done

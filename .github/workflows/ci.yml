@@ -13,13 +13,13 @@ defaults:
 
 jobs:
   lint:
-    runs-on: macos-26
+    runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
-      - name: Verify Swift 6.3
-        run: swift --version | grep -F 'Swift version 6.3'
+      - name: Verify Swift 6.4
+        run: swift --version | grep -F 'Swift version 6.4'
       - name: Install lint tools
         run: |
           brew install mint actionlint
@@ -31,11 +31,11 @@ jobs:
 
   linux:
     runs-on: ubuntu-24.04
-    container: swift:6.3
+    container: swift:6.4
     steps:
       - uses: actions/checkout@v4
-      - name: Verify Swift 6.3
-        run: swift --version | grep -F 'Swift version 6.3'
+      - name: Verify Swift 6.4
+        run: swift --version | grep -F 'Swift version 6.4'
       - name: Install Mint and xcbeautify
         run: |
           git clone --depth 1 --branch 0.18.0 https://github.com/yonaskolb/Mint.git "$RUNNER_TEMP/Mint"
@@ -50,9 +50,9 @@ jobs:
 
   apple:
     needs: linux
-    runs-on: macos-26
+    runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -63,26 +63,27 @@ jobs:
             simulator-name: iPhone 17 Pro
     steps:
       - uses: actions/checkout@v4
-      - name: Verify Swift 6.3
-        run: swift --version | grep -F 'Swift version 6.3'
+      - name: Verify Swift 6.4
+        run: swift --version | grep -F 'Swift version 6.4'
       - name: Install xcbeautify
         run: |
           brew install mint
           mint install cpisciotta/xcbeautify
       - name: Verify toolchain
         run: xcodebuild -version 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
-      - name: Select simulator
+      - name: Install the ${{ matrix.platform }} 27.3 simulator runtime
+        if: matrix.platform != 'macOS'
+        # The runner image has Xcode 27.3 but not always its simulator runtimes.
+        run: xcrun simctl list runtimes | grep -F '${{ matrix.platform }} 27.3' || xcodebuild -downloadPlatform ${{ matrix.platform }} -buildVersion 27.3 -architectureVariant arm64
+      - name: Create simulator
         id: simulator
         if: matrix.platform != 'macOS'
         env:
           SIMULATOR_NAME: ${{ matrix.simulator-name }}
           RUNTIME_PLATFORM: ${{ matrix.platform }}
         run: |
-          device_type_identifier="$(xcrun simctl list devicetypes --json | jq -er --arg name "$SIMULATOR_NAME" 'first(.devicetypes[] | select(.name == $name) | .identifier)')"
-          runtime_identifier="$(xcrun simctl list runtimes available --json | jq -er --arg platform "$RUNTIME_PLATFORM" '[.runtimes[] | select(.name | startswith($platform + " "))] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')"
-          if ! device_identifier="$(xcrun simctl list devices available --json | jq -er --arg name "$SIMULATOR_NAME" --arg runtime "$runtime_identifier" 'first(.devices[$runtime][] | select(.name == $name) | .udid)')"; then
-            device_identifier="$(xcrun simctl create "$SIMULATOR_NAME" "$device_type_identifier" "$runtime_identifier")"
-          fi
+          runtime="com.apple.CoreSimulator.SimRuntime.$RUNTIME_PLATFORM-27-3"
+          device_identifier="$(xcrun simctl create "$SIMULATOR_NAME" "$SIMULATOR_NAME" "$runtime")"
           echo "device-id=$device_identifier" >> "$GITHUB_OUTPUT"
       - name: Build
         env:
@@ -104,13 +105,13 @@ jobs:
           fi
 
   documentation:
-    runs-on: macos-26
+    runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
-      - name: Verify Swift 6.3
-        run: swift --version | grep -F 'Swift version 6.3'
+      - name: Verify Swift 6.4
+        run: swift --version | grep -F 'Swift version 6.4'
       - name: Build documentation
         run: make documentation
       - name: Upload documentation archive
