@@ -3,7 +3,7 @@ title: "Typed files and directories · Cabinet"
 description: "Local file storage for Swift, with throwing I/O, explicit overwrite policies, Codable helpers, and optional ZIP archives."
 ---
 
-Swift 6.3 · Open source · Prerelease
+Swift 6.3 · Open source
 
 # Give your files
 a place to belong.
@@ -41,6 +41,6 @@ Read and write JSON with Codable, using your own encoder and decoder when the fo
 
 Import the optional CabinetZip product for ZIP creation and extraction. Explore its [API reference](/docs/cabinet-swift/api/cabinet-zip/documentation/cabinetzip/).
 
-## Preparing the first release
+## Know how operations fail
 
-Install from the main branch while the API evolves. File operations are synchronous and report failures with thrown errors. Read the [file operations guide](/docs/cabinet-swift/documentation/file-operations/) for replacement semantics and migration notes.
+File operations are synchronous and report failures with thrown errors. Read the [file operations guide](/docs/cabinet-swift/documentation/file-operations/) for replacement semantics and migration notes.

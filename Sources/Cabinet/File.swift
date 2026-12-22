@@ -8,23 +8,29 @@ import Foundation
 public extension Cabinet {
     /// A path to a regular file. Construction does not create or open the file.
     struct File: Hashable, Sendable {
+        /// The standardized file URL. It changes when ``move(to:policy:)`` succeeds.
         public private(set) var url: URL
+        /// The file system path of ``url``.
         public var path: String {
             url.path
         }
 
+        /// The last path component, including any extension.
         public var name: String {
             url.lastPathComponent
         }
 
+        /// The directory that contains the file, derived from the path.
         public var parent: Directory? {
             Cabinet.parent(of: url)
         }
 
+        /// Compares ``path`` as text. Symbolic links are not resolved.
         public static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.path == rhs.path
         }
 
+        /// Hashes ``path``.
         public func hash(into hasher: inout Hasher) {
             hasher.combine(path)
         }
@@ -37,14 +43,26 @@ public extension Cabinet {
             } catch { return false }
         }
 
+        /// Creates a file location from a file URL, which is standardized. Nothing is created on disk.
+        ///
+        /// - throws: ``Cabinet/Error/invalidFileURL(_:)``.
         public init(_ url: URL) throws {
             self.url = try Cabinet.checkedURL(url)
         }
 
+        /// Creates the location of a file in a directory. Nothing is created on disk.
+        ///
+        /// - parameter parent: The containing directory
+        /// - parameter name: A single path component
+        /// - throws: ``Cabinet/Error/invalidName(_:)``.
         public init(_ parent: Directory, _ name: String) throws {
             url = try Cabinet.childURL(name, in: parent)
         }
 
+        /// Reads the current attributes of the file.
+        ///
+        /// - throws: ``Cabinet/Error/expectedFile(_:)``, or a Foundation error when the file is missing or
+        ///   cannot be read.
         public func metadata() throws -> Metadata {
             try Cabinet.require(.typeRegular, at: url)
             return try Cabinet.metadata(at: url)
@@ -70,6 +88,11 @@ public extension Cabinet {
             }
         }
 
+        /// Reads the whole file and decodes it as JSON.
+        ///
+        /// - parameter type: The type to decode
+        /// - parameter decoder: The decoder. A plain `JSONDecoder` by default.
+        /// - throws: The errors of ``read()``, or the decoding error.
         public func readJSON<Value: Decodable>(
             _ type: Value.Type,
             decoder: JSONDecoder = JSONDecoder()
@@ -77,6 +100,15 @@ public extension Cabinet {
             try decoder.decode(type, from: read())
         }
 
+        /// Encodes a value as JSON and writes it, as ``write(_:policy:)`` does.
+        ///
+        /// The value is encoded first, so an encoding failure leaves the file unchanged. The parent
+        /// directory must already exist.
+        ///
+        /// - parameter value: The value to encode
+        /// - parameter encoder: The encoder. A plain `JSONEncoder` by default.
+        /// - parameter policy: What to do when the file exists
+        /// - throws: The encoding error, or the errors of ``write(_:policy:)``.
         public func writeJSON(
             _ value: some Encodable,
             encoder: JSONEncoder = JSONEncoder(),

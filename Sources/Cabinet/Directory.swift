@@ -3,23 +3,31 @@ import Foundation
 public extension Cabinet {
     /// A directory path. Construction does not create the directory.
     struct Directory: Hashable, Sendable {
+        /// The standardized file URL. It changes when ``move(to:)`` succeeds.
         public private(set) var url: URL
+        /// The file system path of ``url``.
         public var path: String {
             url.path
         }
 
+        /// The last path component.
         public var name: String {
             url.lastPathComponent
         }
 
+        /// The directory that contains this one, derived from the path.
+        ///
+        /// On macOS, the parent of `/` is `/` itself and not `nil`. Stop there when you walk up the tree.
         public var parent: Directory? {
             Cabinet.parent(of: url)
         }
 
+        /// Compares ``path`` as text. Symbolic links are not resolved.
         public static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.path == rhs.path
         }
 
+        /// Hashes ``path``.
         public func hash(into hasher: inout Hasher) {
             hasher.combine(path)
         }
@@ -32,10 +40,18 @@ public extension Cabinet {
             } catch { return false }
         }
 
+        /// Creates a directory location from a file URL, which is standardized. Nothing is created on disk.
+        ///
+        /// - throws: ``Cabinet/Error/invalidFileURL(_:)``.
         public init(_ url: URL) throws {
             self.url = try Cabinet.checkedURL(url)
         }
 
+        /// Creates the location of a child directory. Nothing is created on disk.
+        ///
+        /// - parameter parent: The containing directory
+        /// - parameter name: A single path component
+        /// - throws: ``Cabinet/Error/invalidName(_:)``.
         public init(_ parent: Directory, _ name: String) throws {
             url = try Cabinet.childURL(name, in: parent)
         }
@@ -44,32 +60,52 @@ public extension Cabinet {
             self.url = url.standardizedFileURL
         }
 
+        /// The temporary directory that Foundation reports for the process. It cannot be removed, cleared
+        /// or moved through Cabinet.
         public static var temporary: Directory {
             Directory(unchecked: FileManager.default.temporaryDirectory)
         }
 
+        /// The Documents directory of the user domain. In an app without a sandbox, this is the user's
+        /// own Documents folder. The directory is not created.
+        ///
+        /// - throws: A Foundation error when the system cannot locate it.
         public static var documents: Directory {
             get throws {
                 try Directory(FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false))
             }
         }
 
+        /// The Caches directory of the user domain. The directory is not created. The system can delete
+        /// its contents.
+        ///
+        /// - throws: A Foundation error when the system cannot locate it.
         public static var caches: Directory {
             get throws {
                 try Directory(FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: false))
             }
         }
 
+        /// The Application Support directory of the user domain. The directory is not created, so call
+        /// ``create()`` on your subdirectory before you write to it.
+        ///
+        /// - throws: A Foundation error when the system cannot locate it.
         public static var applicationSupport: Directory {
             get throws {
                 try Directory(FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: false))
             }
         }
 
+        /// Returns the location of a file in this directory. The file is not created.
+        ///
+        /// - throws: ``Cabinet/Error/invalidName(_:)`` when `name` is not a single path component.
         public func file(named name: String) throws -> File {
             try File(self, name)
         }
 
+        /// Returns the location of a child directory. The directory is not created.
+        ///
+        /// - throws: ``Cabinet/Error/invalidName(_:)`` when `name` is not a single path component.
         public func subdirectory(named name: String) throws -> Directory {
             try Directory(self, name)
         }
@@ -80,6 +116,10 @@ public extension Cabinet {
             try Cabinet.require(.typeDirectory, at: url)
         }
 
+        /// Reads the current attributes of the directory.
+        ///
+        /// - throws: ``Cabinet/Error/expectedDirectory(_:)``, or a Foundation error when it is missing or
+        ///   cannot be read.
         public func metadata() throws -> Metadata {
             try Cabinet.require(.typeDirectory, at: url)
             return try Cabinet.metadata(at: url)

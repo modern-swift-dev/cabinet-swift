@@ -18,8 +18,12 @@ public enum CabinetZipError: Error, Equatable, Sendable {
 
 /// A staging directory could not be removed after an operation.
 public struct CabinetZipCleanupError: Error {
+    /// The staging directory that was left on disk.
     public let stagingURL: URL
+    /// The earlier failure of the operation, or `nil` when the operation succeeded. In that case its
+    /// result is in place.
     public let operationError: (any Error)?
+    /// Why the staging directory could not be removed.
     public let cleanupError: any Error
 }
 
