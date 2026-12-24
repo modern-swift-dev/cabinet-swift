@@ -1,6 +1,6 @@
 # Contributing
 
-Use Swift 6.3 or later. Run `make setup` once to install the pinned Mint tools,
+Use Swift 6.4 or later. Run `make setup` once to install the pinned Mint tools,
 Homebrew dependencies, and lefthook hooks. `make format`, `make format-check`,
 and `make lint` use the shared repository conventions.
 

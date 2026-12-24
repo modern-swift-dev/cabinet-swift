@@ -9,12 +9,12 @@ Cabinet extracts the file management utilities from SwiftLibs into a standalone 
 Add the package to your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/modern-swift-dev/cabinet-swift.git", from: "1.0.1")
+.package(url: "https://github.com/modern-swift-dev/cabinet-swift.git", from: "1.1.0")
 ```
 
 Add `.product(name: "Cabinet", package: "cabinet-swift")` to your target dependencies. Add `.product(name: "CabinetZip", package: "cabinet-swift")` when you need ZIP archives.
 
-Cabinet requires Swift 6.3. Apple deployment targets start at iOS 18, macOS 15, tvOS 18, watchOS 11, and visionOS 2. Both products also support Linux. Apple file-protection and backup attributes are available only on Apple platforms. See [Package.swift](Package.swift) for the package configuration.
+Cabinet requires Swift 6.4. Apple deployment targets start at iOS 18, macOS 15, tvOS 18, watchOS 11, and visionOS 2. Both products also support Linux. Apple file-protection and backup attributes are available only on Apple platforms. See [Package.swift](Package.swift) for the package configuration.
 
 ## Save a value
 

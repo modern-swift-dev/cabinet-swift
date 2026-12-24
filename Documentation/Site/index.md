@@ -3,7 +3,7 @@ title: "Typed files and directories · Cabinet"
 description: "Local file storage for Swift, with throwing I/O, explicit overwrite policies, Codable helpers, and optional ZIP archives."
 ---
 
-Swift 6.3 · Open source
+Swift 6.4 · Open source
 
 # Give your files
 a place to belong.
