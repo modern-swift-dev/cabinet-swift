@@ -6,7 +6,7 @@ import ZIPFoundation
 
 @Suite("ZIP storage")
 struct CabinetZipTests {
-    @Test func recursiveRoundTripPreservesDataAndEmptyDirectories() throws {
+    @Test func `recursive round trip preserves data and empty directories`() throws {
         try withDirectory { root in
             let source = try root.subdirectory(named: "source")
             try source.create()
@@ -27,7 +27,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func fileRoundTripAndExplicitReplacement() throws {
+    @Test func `file round trip and explicit replacement`() throws {
         try withDirectory { root in
             let source = try root.file(named: "hello.txt")
             try source.write(Data("first".utf8))
@@ -44,7 +44,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func emptyDirectoryRoundTrip() throws {
+    @Test func `empty directory round trip`() throws {
         try withDirectory { root in
             let source = try root.subdirectory(named: "empty")
             try source.create()
@@ -58,7 +58,7 @@ struct CabinetZipTests {
     }
 
     @Test(arguments: ["../escaped", "nested/../../escaped", "C:/escaped", "nested\\escaped", "a/./b", "a//b"])
-    func rejectsUnsafeEntriesAndCleansStaging(path: String) throws {
+    func `rejects unsafe entries and cleans staging`(path: String) throws {
         try withDirectory { root in
             let archive = try root.file(named: "bad.zip")
             try makeArchive(at: archive, path: path)
@@ -72,7 +72,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func rejectsAbsoluteEntryInsideTestSandbox() throws {
+    @Test func `rejects absolute entry inside test sandbox`() throws {
         try withDirectory { root in
             let archive = try root.file(named: "bad.zip")
             let path = root.url.appendingPathComponent("escaped").path
@@ -84,7 +84,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func rejectsSymlinkEntryWithoutPublishingEarlierFiles() throws {
+    @Test func `rejects symlink entry without publishing earlier files`() throws {
         try withDirectory { root in
             let archive = try root.file(named: "bad.zip")
             try makeArchive(at: archive, path: "link", type: .symlink)
@@ -95,7 +95,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func existingExtractionDestinationRemainsUntouched() throws {
+    @Test func `existing extraction destination remains untouched`() throws {
         try withDirectory { root in
             let archive = try root.file(named: "archive.zip")
             try makeArchive(at: archive, path: "new.txt")
@@ -109,7 +109,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func failedCreationPreservesPreviousArchive() throws {
+    @Test func `failed creation preserves previous archive`() throws {
         try withDirectory { root in
             let source = try root.subdirectory(named: "source")
             try source.create()
@@ -127,7 +127,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func archiveCannotBeCreatedInsideSource() throws {
+    @Test func `archive cannot be created inside source`() throws {
         try withDirectory { root in
             let archive = try root.file(named: "archive.zip")
             #expect(throws: CabinetZipError.destinationInsideSource) { try root.zip(to: archive) }
@@ -135,7 +135,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func archiveCannotBeCreatedInsideSourceThroughSymbolicLink() throws {
+    @Test func `archive cannot be created inside source through symbolic link`() throws {
         try withDirectory { root in
             let parent = try root.subdirectory(named: "parent")
             try parent.create()
@@ -152,7 +152,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func fileCannotReplaceItselfWithArchive() throws {
+    @Test func `file cannot replace itself with archive`() throws {
         try withDirectory { root in
             let file = try root.file(named: "source.txt")
             let original = Data("retain".utf8)
@@ -162,7 +162,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func shallowArchiveIncludesOnlyImmediateFiles() throws {
+    @Test func `shallow archive includes only immediate files`() throws {
         try withDirectory { root in
             let source = try root.subdirectory(named: "source")
             try source.create()
@@ -178,7 +178,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func collectionRoundTripAndDuplicateRejectionPreserveArchive() throws {
+    @Test func `collection round trip and duplicate rejection preserve archive`() throws {
         try withDirectory { root in
             let first = try root.file(named: "first.txt")
             let second = try root.file(named: "second.txt")
@@ -197,7 +197,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func corruptChecksumDoesNotPublishAndCleansStaging() throws {
+    @Test func `corrupt checksum does not publish and cleans staging`() throws {
         try withDirectory { root in
             let archive = try root.file(named: "bad.zip")
             try makeArchive(at: archive, path: "file.txt")
@@ -213,7 +213,7 @@ struct CabinetZipTests {
         }
     }
 
-    @Test func extractionProgressCompletesOnlyAfterSuccess() throws {
+    @Test func `extraction progress completes only after success`() throws {
         try withDirectory { root in
             let archive = try root.file(named: "good.zip")
             try makeArchive(at: archive, path: "file.txt")

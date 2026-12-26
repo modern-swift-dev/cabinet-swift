@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Sandboxed file management")
 struct CabinetTests {
-    @Test func pathsDoNotCreateItems() throws {
+    @Test func `paths do not create items`() throws {
         try withSandbox { root in
             let directory = try root.subdirectory(named: "nested")
             let file = try directory.file(named: "settings.json")
@@ -18,7 +18,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func rejectsNonFileURLsAndInvalidChildNames() throws {
+    @Test func `rejects non file URLs and invalid child names`() throws {
         try withSandbox { root in
             let remote = try #require(URL(string: "https://example.com/document"))
             #expect(throws: Cabinet.Error.self) { try Cabinet.File(remote) }
@@ -31,7 +31,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func encodedNulCannotOverwritePrefixPath() throws {
+    @Test func `encoded nul cannot overwrite prefix path`() throws {
         try withSandbox { root in
             let prefix = try root.file(named: "target")
             try prefix.write(Data("preserve".utf8))
@@ -49,7 +49,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func hardLinkedFileCannotReplaceItselfThroughAlias() throws {
+    @Test func `hard linked file cannot replace itself through alias`() throws {
         try withSandbox { root in
             var source = try root.file(named: "source")
             let alias = try root.file(named: "alias")
@@ -64,7 +64,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func writesReadsReplacesAndRemovesFile() throws {
+    @Test func `writes reads replaces and removes file`() throws {
         try withSandbox { root in
             let file = try root.file(named: "sample.bin")
             let original = Data([0, 1, 2, 255])
@@ -83,7 +83,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func missingItemsAndWrongKindsThrow() throws {
+    @Test func `missing items and wrong kinds throw`() throws {
         try withSandbox { root in
             let file = try root.file(named: "missing")
             #expect(throws: (any Error).self) { try file.read() }
@@ -111,7 +111,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func jsonRoundTripAndEncodingFailuresPreserveDestination() throws {
+    @Test func `json round trip and encoding failures preserve destination`() throws {
         try withSandbox { root in
             let file = try root.file(named: "settings.json")
             let settings = Settings(label: "Café", count: 42)
@@ -130,7 +130,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func copyPreservesSourceAndRejectsCollisions() throws {
+    @Test func `copy preserves source and rejects collisions`() throws {
         try withSandbox { root in
             let source = try root.file(named: "source")
             let target = try root.file(named: "target")
@@ -149,7 +149,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func moveUpdatesValueOnlyAfterSuccess() throws {
+    @Test func `move updates value only after success`() throws {
         try withSandbox { root in
             var source = try root.file(named: "source")
             let original = source
@@ -174,7 +174,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func failedMoveLeavesSourceAndExistingDirectoryIntact() throws {
+    @Test func `failed move leaves source and existing directory intact`() throws {
         try withSandbox { root in
             var source = try root.file(named: "source")
             let original = source
@@ -196,7 +196,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func sameFileViaDirectoryAliasCannotBeCopiedOrMovedOverItself() throws {
+    @Test func `same file via directory alias cannot be copied or moved over itself`() throws {
         try withSandbox { root in
             let directory = try root.subdirectory(named: "directory")
             try directory.create()
@@ -211,7 +211,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func directoriesCreateMoveAndRemove() throws {
+    @Test func `directories create move and remove`() throws {
         try withSandbox { root in
             let parent = try root.subdirectory(named: "parent")
             var child = try parent.subdirectory(named: "child")
@@ -234,7 +234,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func directoryMoveNeverRemovesExistingDestination() throws {
+    @Test func `directory move never removes existing destination`() throws {
         try withSandbox { root in
             var source = try root.subdirectory(named: "source")
             let target = try root.subdirectory(named: "target")
@@ -252,7 +252,7 @@ struct CabinetTests {
         }
     }
 
-    @Test func traversalAndClearDoNotFollowSymbolicLinks() throws {
+    @Test func `traversal and clear do not follow symbolic links`() throws {
         try withSandbox { root in
             let working = try root.subdirectory(named: "working")
             let sibling = try root.subdirectory(named: "sibling")
