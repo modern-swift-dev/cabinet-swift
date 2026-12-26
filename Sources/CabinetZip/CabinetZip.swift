@@ -22,7 +22,7 @@ public struct CabinetZipCleanupError: Error {
     public let stagingURL: URL
     /// The earlier failure of the operation, or `nil` when the operation succeeded. In that case its
     /// result is in place.
-    public let operationError: (any Error)?
+    public let operationError: any Error?
     /// Why the staging directory could not be removed.
     public let cleanupError: any Error
 }
@@ -164,7 +164,7 @@ private enum ZipStorage {
         do {
             try FileManager.default.removeItem(at: staging)
         } catch {
-            let operationError: (any Error)? = switch result {
+            let operationError: any Error? = switch result {
                 case .success: nil
                 case let .failure(error): error
             }

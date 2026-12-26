@@ -40,7 +40,7 @@ public enum Cabinet {
         /// symbolic links or, for files, two hard links to one file.
         case sameLocation(URL)
         /// Staged data could not be removed; includes an earlier operation failure, if any.
-        case cleanupFailed(URL, operation: (any Swift.Error)?, cleanup: any Swift.Error)
+        case cleanupFailed(URL, operation: any Swift.Error?, cleanup: any Swift.Error)
     }
 
     /// A snapshot of filesystem metadata. Missing attributes remain unavailable.

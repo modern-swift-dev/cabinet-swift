@@ -161,7 +161,7 @@ public extension Cabinet {
             do {
                 try manager.removeItem(at: staging)
             } catch {
-                let operationError: (any Swift.Error)? = switch result {
+                let operationError: any Swift.Error? = switch result {
                     case .success: nil
                     case let .failure(error): error
                 }
