@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     container: swift:6.4
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Verify Swift 6.4
         run: swift --version | grep -F 'Swift version 6.4'
       - name: Install Mint and xcbeautify
@@ -36,7 +36,7 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Verify Swift 6.4
         run: swift --version | grep -F 'Swift version 6.4'
       - name: Compile documentation examples
@@ -44,7 +44,7 @@ jobs:
       - name: Build documentation
         run: make documentation
       - name: Upload documentation archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Cabinet-Documentation
           path: .build/documentation/Cabinet-Documentation.zip
