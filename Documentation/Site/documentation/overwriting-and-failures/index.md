@@ -40,7 +40,7 @@ try file.write(Data("second".utf8), policy: .replace)
 
 A policy applies only to a regular file. When the destination is a directory or a symbolic link, `write`, `copy`, and `move` of a file throw.
 
-`copy` and `move` also throw `Cabinet.Error.sameLocation` when the source and destination are the same item, through a symbolic link or a hard link too.
+`copy` and `move` also throw `Cabinet.Error.sameLocation` when the source and destination are the same item, through a symbolic link or a hard link too. A `move` that [changes only the letter case](/docs/cabinet-swift/documentation/file-operations/#move-or-rename-a-file) of a file name is allowed.
 
 ## What a replacement guarantees
 

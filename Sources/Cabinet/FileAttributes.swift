@@ -6,7 +6,7 @@ import Foundation
         var excludedFromBackup: Bool {
             get throws {
                 try Cabinet.require(.typeRegular, at: url)
-                return try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup ?? false
+                return try Cabinet.resourceValues(at: url, forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup ?? false
             }
         }
 
@@ -27,7 +27,7 @@ import Foundation
         var fileProtection: URLFileProtection? {
             get throws {
                 try Cabinet.require(.typeRegular, at: url)
-                return try url.resourceValues(forKeys: [.fileProtectionKey]).fileProtection
+                return try Cabinet.resourceValues(at: url, forKeys: [.fileProtectionKey]).fileProtection
             }
         }
 

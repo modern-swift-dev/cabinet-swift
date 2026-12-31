@@ -135,7 +135,14 @@ public extension Cabinet {
         /// Replacing uses a filesystem rename; cross-volume replacement throws
         /// instead of deleting the destination. Other copies of this value retain
         /// their original path.
+        ///
+        /// On a volume that ignores letter case, a move can change only the case of the name.
         public mutating func move(to destination: File, policy: WritePolicy = .failIfExists) throws {
+            if try isCaseVariant(destination) {
+                try Self.replace(source: url, destination: destination.url)
+                url = destination.url
+                return
+            }
             try checkDifferentLocation(destination)
             try Cabinet.require(.typeRegular, at: url)
             try Cabinet.verifyDestination(destination.url)
@@ -179,6 +186,18 @@ public extension Cabinet {
             guard result == 0 else {
                 throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
             }
+        }
+
+        /// Whether `other` is this file under a name that differs only in letter case, on a volume
+        /// that ignores case. Hard links have a directory entry each, so they are not variants.
+        private func isCaseVariant(_ other: File) throws -> Bool {
+            guard name != other.name, name.caseInsensitiveCompare(other.name) == .orderedSame,
+                  let parent, let otherParent = other.parent,
+                  parent.url.resolvingSymlinksInPath().path == otherParent.url.resolvingSymlinksInPath().path,
+                  exists, other.exists else {
+                return false
+            }
+            return try !FileManager.default.contentsOfDirectory(atPath: parent.path).contains(other.name)
         }
 
         private func checkDifferentLocation(_ other: File) throws {

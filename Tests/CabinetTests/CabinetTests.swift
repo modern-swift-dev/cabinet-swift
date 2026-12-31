@@ -174,6 +174,60 @@ struct CabinetTests {
         }
     }
 
+    @Test func `move changes only the letter case of a name`() throws {
+        try withSandbox { root in
+            for policy in [Cabinet.WritePolicy.failIfExists, .replace] {
+                var file = try root.file(named: "notes.txt")
+                try file.write(Data([1]))
+                let destination = try root.file(named: "Notes.TXT")
+
+                try file.move(to: destination, policy: policy)
+
+                #expect(file.name == "Notes.TXT")
+                #expect(try FileManager.default.contentsOfDirectory(atPath: root.path) == ["Notes.TXT"])
+                #expect(try file.read() == Data([1]))
+                try file.remove()
+            }
+        }
+    }
+
+    @Test func `move and copy to a case variant keep the only file`() throws {
+        try withSandbox { root in
+            var file = try root.file(named: "notes.txt")
+            try file.write(Data([1]))
+            let variant = try root.file(named: "NOTES.txt")
+            // On a volume that distinguishes case, the variant is another file.
+            guard variant.exists else {
+                return
+            }
+            #expect(throws: Cabinet.Error.self) { try file.copy(to: variant, policy: .replace) }
+            // The file already has the name of the destination.
+            var renamed = variant
+            #expect(throws: Cabinet.Error.self) { try renamed.move(to: file, policy: .replace) }
+            #expect(try file.read() == Data([1]))
+            try file.move(to: variant)
+            #expect(try FileManager.default.contentsOfDirectory(atPath: root.path) == ["NOTES.txt"])
+        }
+    }
+
+    #if canImport(Darwin)
+        @Test @MainActor func `a file value reads the metadata of a replaced file`() throws {
+            try withSandbox { root in
+                let file = try root.file(named: "data")
+                try file.write(Data([1]))
+                try file.setExcludedFromBackup(true)
+                #expect(try file.excludedFromBackup)
+                let before = try #require(try file.metadata().metadataChangeDate)
+                Thread.sleep(forTimeInterval: 0.02)
+
+                try file.write(Data([1, 2]), policy: .replace)
+
+                #expect(try file.excludedFromBackup == false)
+                #expect(try #require(try file.metadata().metadataChangeDate) > before)
+            }
+        }
+    #endif
+
     @Test func `failed move leaves source and existing directory intact`() throws {
         try withSandbox { root in
             var source = try root.file(named: "source")

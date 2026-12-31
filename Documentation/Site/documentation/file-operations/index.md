@@ -55,7 +55,7 @@ print(draft.name) // final.txt
 
 To move a file into another directory, keep its name: `try draft.move(to: otherFolder.file(named: draft.name))`.
 
-On a volume that ignores letter case, which is the default on macOS, you can't change only the case of a name. `move(to:)` throws `Cabinet.Error.sameLocation`.
+You can change only the letter case of a name, such as `notes.txt` to `Notes.txt`, also on a volume that ignores case, which is the default on macOS.
 
 ## Delete a file
 

@@ -37,7 +37,8 @@ public enum Cabinet {
         /// directory, the temporary directory, Documents or Caches.
         case protectedDirectory(URL)
         /// The source and destination of an operation are the same item: the same path after resolving
-        /// symbolic links or, for files, two hard links to one file.
+        /// symbolic links or, for files, two hard links to one file. Moving a file to a name that
+        /// differs only in letter case is allowed.
         case sameLocation(URL)
         /// Staged data could not be removed; includes an earlier operation failure, if any.
         case cleanupFailed(URL, operation: any Swift.Error?, cleanup: any Swift.Error)
@@ -90,9 +91,14 @@ extension Cabinet {
         }
     }
 
+    /// Reads the current values. A URL caches the values it has read, so this reads them from a new one.
+    static func resourceValues(at url: URL, forKeys keys: Set<URLResourceKey>) throws -> URLResourceValues {
+        try URL(fileURLWithPath: url.path).resourceValues(forKeys: keys)
+    }
+
     static func metadata(at url: URL) throws -> Metadata {
         let values = try attributes(url)
-        let resources = try url.resourceValues(forKeys: [.contentAccessDateKey, .attributeModificationDateKey])
+        let resources = try resourceValues(at: url, forKeys: [.contentAccessDateKey, .attributeModificationDateKey])
         return Metadata(
             size: (values[.size] as? NSNumber)?.uint64Value,
             creationDate: values[.creationDate] as? Date,

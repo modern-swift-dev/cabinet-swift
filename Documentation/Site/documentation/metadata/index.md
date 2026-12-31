@@ -71,8 +71,4 @@ A write or a copy with `.replace` creates a new file, without the backup exclusi
 
 ## Read current values
 
-A `Cabinet.File` value can keep the backup, protection, access date, and metadata change date that it read before. After a replacement, or a change by other code, make a new value to read them:
-
-```swift
-let current = try Cabinet.File(URL(fileURLWithPath: file.path))
-```
+A `Cabinet.File` value keeps no attributes. Each call reads the current ones, also after a replacement or a change by other code. A `Cabinet.Metadata` value does not change, so call `metadata()` again to refresh it.
