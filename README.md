@@ -9,7 +9,7 @@ Cabinet reads and writes local files and directories in Swift. Files and directo
 Add the package:
 
 ```swift title="Package.swift"
-.package(url: "https://github.com/modern-swift-dev/cabinet-swift.git", from: "1.1.0")
+.package(url: "https://github.com/modern-swift-dev/cabinet-swift.git", from: "1.1.1")
 ```
 
 Add `.product(name: "Cabinet", package: "cabinet-swift")` to your target. For ZIP archives, also add `.product(name: "CabinetZip", package: "cabinet-swift")`.
