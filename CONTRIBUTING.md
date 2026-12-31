@@ -28,5 +28,18 @@ The library performs synchronous filesystem I/O; tests should not assume that
 Sendable values synchronize concurrent writers or that filesystem metadata is
 identical on every platform.
 
-`make documentation` builds both DocC archives. Website guides live under
-`Documentation/Site/`; the sibling `docs` repository builds the shared website.
+`make documentation` builds both DocC archives into
+`.build/documentation/Cabinet-Documentation.zip`.
+
+`make documentation-examples` compiles every `swift` code block of the README, the
+website guides, and the DocC catalogs against the current source. It needs macOS, and
+CI runs it in the documentation job. The blocks of one page form one program, so a block can use what
+the page showed before it. Two comments on the line above a block change that:
+`<!-- separate example -->` starts a new program, and
+`<!-- not compiled: <reason> -->` skips the block. Blocks with the title
+`Package.swift` are parts of a manifest and are skipped. Put Apple-only calls in
+`#if canImport(Darwin)`.
+
+Website guides live under `Documentation/Site/`, and DocC catalogs beside the module
+sources. The [docs repository](https://github.com/modern-swift-dev/docs) builds the
+website. Its README describes how to preview it. Generated HTML is not committed here.

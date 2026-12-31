@@ -10,6 +10,9 @@ All I/O is synchronous. Use ``Cabinet/WritePolicy`` to select whether a write
 fails on collision or atomically replaces a regular file's contents.
 
 ```swift
+import Cabinet
+import Foundation
+
 let folder = try Cabinet.Directory.applicationSupport.subdirectory(named: "MyApp")
 try folder.create()
 let file = try folder.file(named: "message.txt")

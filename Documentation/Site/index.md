@@ -1,16 +1,14 @@
 ---
-title: "Typed files and directories · Cabinet"
-description: "Local file storage for Swift, with throwing I/O, explicit overwrite policies, Codable helpers, and optional ZIP archives."
+title: "Cabinet"
+description: "Read and write local files and directories in Swift, with typed locations and no silent overwrites."
 ---
 
-Swift 6.4 · Apple platforms and Linux · Open source
+<a id="give-your-files"></a>
+<a id="give-your-files-a-place-to-belong"></a>
 
-# Give your files
-a place to belong.
+Foundation describes files and directories with the same `URL` type, and `Data.write(to:)` replaces an existing file without a question. An app that stores documents or settings needs to know which of the two it has, and when a write destroys what was there.
 
-Work with typed files and directories, save Codable values, and handle storage failures where they happen. Cabinet brings the file management utilities from SwiftLibs into one focused Swift package.
-
-[Get started](/docs/cabinet-swift/documentation/getting-started/) · [Explore the API](/docs/cabinet-swift/api/cabinet/documentation/cabinet/)
+Cabinet gives files and directories separate types. A write fails when the file exists, unless you ask to replace it. A failed operation throws.
 
 ```swift
 import Cabinet
@@ -25,22 +23,38 @@ try file.write(Data("Hello from Cabinet".utf8), policy: .replace)
 let contents = try file.read()
 ```
 
-## Make overwrite behavior explicit
+The optional `CabinetZip` product creates and extracts ZIP archives.
 
-Writes fail on existing files by default. Choose `.replace` when the new contents should replace the previous file atomically.
+## When not to use it
 
-## Keep locations typed
+- **The files are large.** `read()` and `copy(to:)` hold the whole file in memory.
+- **You read or write a part of a file.** Cabinet has no streaming and no append. Use `FileHandle`.
+- **Several processes write the same files.** Cabinet does not lock or coordinate them. Use `NSFileCoordinator`, or a database.
+- **You need asynchronous I/O.** Every operation blocks the calling thread.
+- **You need to work with symbolic links.** Cabinet does not follow a link to a file or a directory.
 
-Files and directories have separate types. Construct children with validated names, enumerate directories, and inspect metadata.
+## Compared with FileManager and Data
 
-## Save structured values
+| | `FileManager` and `Data` | Cabinet |
+| --- | --- | --- |
+| Files and directories | Both are a `URL` or a path | [`Cabinet.File` and `Cabinet.Directory`](/docs/cabinet-swift/documentation/typed-locations/) |
+| Write over an existing file | `Data.write(to:)` replaces it | Fails, unless you pass `.replace` |
+| Replace a file atomically | Pass `.atomic` | Pass `.replace` |
+| A child name such as `../secret` | Accepted | Rejected |
+| List a directory | Files, directories, and links together | `files()` or `subdirectories()`, sorted by path |
+| Delete | `removeItem` deletes what is there | A file method deletes only a file. Common system directories are protected |
+| JSON | Encode, then write | `writeJSON` and `readJSON` |
+| ZIP archives | Not part of `FileManager` | `CabinetZip` |
 
-Read and write JSON with Codable, using your own encoder and decoder when the format needs customization.
+<a id="make-overwrite-behavior-explicit"></a>
+<a id="keep-locations-typed"></a>
+<a id="save-structured-values"></a>
+<a id="add-archives-when-needed"></a>
+<a id="know-how-operations-fail"></a>
 
-## Add archives when needed
+## Next steps
 
-Import the optional CabinetZip product for ZIP creation and extraction. Explore its [API reference](/docs/cabinet-swift/api/cabinet-zip/documentation/cabinetzip/).
-
-## Know how operations fail
-
-File operations are synchronous and report failures with thrown errors. Read the [file operations guide](/docs/cabinet-swift/documentation/file-operations/) for replacement semantics and migration notes.
+- [Get started](/docs/cabinet-swift/documentation/getting-started/): add the package and save a first value.
+- [Overwriting and failures](/docs/cabinet-swift/documentation/overwriting-and-failures/): what a write keeps, replaces, and throws.
+- [Read, write, copy, and move files](/docs/cabinet-swift/documentation/file-operations/): the task you will do most.
+- [Create and extract ZIP archives](/docs/cabinet-swift/documentation/archives/).

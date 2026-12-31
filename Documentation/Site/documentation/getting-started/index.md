@@ -1,31 +1,34 @@
 ---
-title: "Getting started · Cabinet"
-description: "Install Cabinet and save a Codable value to a typed file."
+title: "Getting started"
+description: "Add Cabinet to a package and save a Codable value to a file."
+group: Start
 ---
 
-Installation
+<a id="your-first-file"></a>
 
-# Your first file.
+# Getting started
 
-Cabinet requires Swift 6.4. Apple deployment targets start at iOS 18, macOS 15, tvOS 18, watchOS 11, and visionOS 2. Both products also support Linux, where Apple file-protection and backup attributes are not available.
+Add the package, create a directory, and save a value in a file.
 
 ## Add the package
 
-Add this dependency to your Swift package, or enter the repository URL in Xcode's package dependency dialog.
+Add the package to your dependencies, or enter the repository URL in Xcode's package dependency dialog:
 
-```swift
+```swift title="Package.swift"
 .package(url: "https://github.com/modern-swift-dev/cabinet-swift.git", from: "{{version}}")
 ```
 
-Add the core library product to your target:
+Add the `Cabinet` product to your target:
 
-```swift
+```swift title="Package.swift"
 .product(name: "Cabinet", package: "cabinet-swift")
 ```
 
-For archives, also add `.product(name: "CabinetZip", package: "cabinet-swift")` and import `CabinetZip` where it is used.
+For [ZIP archives](/docs/cabinet-swift/documentation/archives/), also add the `CabinetZip` product.
 
-## Create a directory and save JSON
+<a id="create-a-directory-and-save-json"></a>
+
+## Save a value
 
 ```swift
 import Cabinet
@@ -45,17 +48,26 @@ try file.writeJSON(Preferences(showsHiddenFiles: false), policy: .replace)
 let preferences = try file.readJSON(Preferences.self)
 ```
 
-Creating a typed child location does not create the item on disk. Create the directory before writing its files. Choose `.replace` here because saving preferences updates the previous contents; omit it when an existing destination should cause an error.
+`subdirectory(named:)` and `file(named:)` only describe a location. Call `create()` before you write into a new directory.
+
+This write passes `.replace`, because saved preferences must update the previous file. Without it, the second save throws.
 
 ## Work with existing URLs
 
+Make a `Cabinet.File` or a `Cabinet.Directory` from a file URL:
+
 ```swift
-let file = try Cabinet.File(URL(fileURLWithPath: "/path/to/preferences.json"))
-let preferences = try file.readJSON(Preferences.self)
+let existing = try Cabinet.File(URL(fileURLWithPath: "/path/to/preferences.json"))
+if existing.exists {
+    let saved = try existing.readJSON(Preferences.self)
+    print(saved.showsHiddenFiles)
+}
 ```
 
-Use a file URL for each typed location. I/O failures and decoding failures propagate to the caller. All operations are synchronous.
+<a id="choose-the-next-guide"></a>
 
-## Choose the next guide
+## Next steps
 
-Read about [overwrite behavior and migration](/docs/cabinet-swift/documentation/file-operations/), or explore the [Cabinet API](/docs/cabinet-swift/api/cabinet/documentation/cabinet/) and [CabinetZip API](/docs/cabinet-swift/api/cabinet-zip/documentation/cabinetzip/).
+- [Files and directories as values](/docs/cabinet-swift/documentation/typed-locations/)
+- [Overwriting and failures](/docs/cabinet-swift/documentation/overwriting-and-failures/)
+- [Save Codable values as JSON](/docs/cabinet-swift/documentation/json/)

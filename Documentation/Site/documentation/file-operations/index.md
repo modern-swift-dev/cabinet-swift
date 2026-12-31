@@ -1,86 +1,82 @@
 ---
-title: "File operations · Cabinet"
-description: "Understand Cabinet's throwing I/O, overwrite policies, directory operations, and migration from SwiftLibs."
+title: "Read, write, copy, and move files"
+description: "Write and read the contents of a file, copy it, rename or move it, and delete it."
+group: Guides
+order: 1
 ---
 
-Storage behavior
+<a id="handle-file-changes-explicitly"></a>
 
-# Handle file changes explicitly.
+# Read, write, copy, and move files
 
-Cabinet's typed locations describe filesystem paths. Constructing a `Cabinet.File` or `Cabinet.Directory` does not create it on disk. Child names passed to `file(named:)` and `subdirectory(named:)` must be single path components.
-
-## Choose a write policy
-
-File writes and copies default to `.failIfExists`. Select `.replace` when an existing file should be overwritten:
+Use `Cabinet.File` for the contents of one regular file. The samples on this page use these values:
 
 ```swift
-try file.write(contents, policy: .replace)
+import Cabinet
+import Foundation
+
+let folder = try Cabinet.Directory.temporary.subdirectory(named: "Drafts")
+try folder.create()
+
+var draft = try folder.file(named: "draft.txt")
+let backup = try folder.file(named: "draft.backup.txt")
+let final = try folder.file(named: "final.txt")
 ```
 
-Replacement writes stage the contents in a private sibling directory and publish them with a filesystem rename. The resulting single-file replacement is atomic. This protects against exposing a partially written file during replacement; it does not coordinate multiple writers or make several operations one transaction. Avoid using an `exists` check as a guarantee that a later operation will succeed: another process can change the filesystem between calls.
+<a id="choose-a-write-policy"></a>
 
-## Propagate failures
-
-Reading, writing, enumerating, and removing items throw on failure. JSON helpers also propagate encoding or decoding failures. Handle the thrown error according to the operation your application was attempting.
-
-All I/O is synchronous. When operations may take noticeable time, run them in an execution context appropriate for blocking work.
-
-## Enumerate and move
+## Write and read
 
 ```swift
-let files = try directory.files(.recursive)
-let directories = try directory.subdirectories()
-let size = try directory.totalSize()
+try draft.write(Data("First version".utf8), policy: .replace)
+let contents = try draft.read()
 ```
 
-Enumeration is shallow by default; `.recursive` visits descendants. Use `metadata()` to inspect available size and dates.
+The parent directory must exist. `write` does not create it.
 
-Moves update the value's location, so declare an item with `var` before calling `move(to:)`. Directory moves fail when the destination exists. Cabinet does not replace nonempty directories.
+A write fails if the file exists, unless you pass `.replace`. [Overwriting and failures](/docs/cabinet-swift/documentation/overwriting-and-failures/) says what a replacement keeps.
 
-Typed paths do not establish a security sandbox. Applications remain responsible for permissions, access to user-selected locations, and coordination between filesystem users.
-
-## Create and extract an archive
+## Copy a file
 
 ```swift
-import CabinetZip
-
-let backups = try Cabinet.Directory.applicationSupport
-    .subdirectory(named: "MyApplicationBackups")
-try backups.create()
-let archive = try backups.file(named: "backup.zip")
-try directory.zip(to: archive, policy: .replace)
-
-let restored = try backups.subdirectory(named: "Restored")
-try archive.unzip(to: restored)
+try draft.copy(to: backup, policy: .replace)
 ```
 
-Choose an archive location outside the directory being archived. Directory archives include nested files and empty directories. Pass `mode: .shallow` to include only immediate files, or call `zip(to:policy:)` on a collection of files. Extraction accepts an optional Foundation `Progress` and `pendingUnitCount`. Extraction requires a destination that does not already exist, rejects unsafe entry paths and symbolic links, and stages extracted contents before publishing the destination.
+`copy` copies the contents only, not the permissions or extended attributes. It reads the whole file into memory.
 
-## Migrate from SwiftLibs
+## Move or rename a file
 
-Replace the `SLFileSystem` dependency and import with `Cabinet`. Qualify locations as `Cabinet.File` and `Cabinet.Directory`. Initializers accepting URLs now throw, and callers must handle I/O failures that were previously suppressed.
+`move(to:)` takes the whole destination: a `Cabinet.File`, not a directory. It changes the value, so declare it with `var`:
 
-Use `file(named:)` and `subdirectory(named:)` to construct child locations. Rename by constructing a destination and calling the mutating `move(to:)` method. Choose `.replace` explicitly for file operations that intentionally overwrite data, and use `readJSON` and `writeJSON` for Codable values.
+```swift
+try draft.move(to: final, policy: .replace)
+print(draft.name) // final.txt
+```
 
-Add the separate `CabinetZip` product for archive operations. See the [archive API reference](/docs/cabinet-swift/api/cabinet-zip/documentation/cabinetzip/) for the available operations.
+To move a file into another directory, keep its name: `try draft.move(to: otherFolder.file(named: draft.name))`.
 
-The main API changes are:
+On a volume that ignores letter case, which is the default on macOS, you can't change only the case of a name. `move(to:)` throws `Cabinet.Error.sameLocation`.
 
-| SwiftLibs | Cabinet |
-| --- | --- |
-| `FileSystem.File` / `FileSystem.Directory` | `Cabinet.File` / `Cabinet.Directory` |
-| `exist` | `exists` |
-| `data` getter/setter | Throwing `read()` / `write(_:policy:)` |
-| File `create()` creating only its parent | Explicit `parent?.create()` followed by `write` |
-| `delete()` returning `Bool` | Throwing `remove()` |
-| `renameTo` / `moveTo` | `move(to:)` with a typed destination |
-| `files(.deep)` / `subdirs(.deep)` | `files(.recursive)` / `subdirectories(.recursive)` |
-| Implicit deep traversal | Explicit `.recursive`; default is shallow |
-| Sentinel metadata such as `.distantPast` | Optional attributes from throwing `metadata()` |
-| ZIP extraction replacing a directory | Extraction requires an absent destination |
+## Delete a file
 
-Missing files now throw on reads and removals. Directory clearing can partially
-succeed before throwing; it is not transactional. File copy currently reads the
-contents into memory and copies data only, without preserving extended attributes.
+```swift
+if backup.exists {
+    try backup.remove()
+}
+```
 
-If staging cleanup fails, `Cabinet.Error.cleanupFailed` reports its path and both the cleanup error and any earlier operation error. Replacement does not preserve the old file’s metadata or extended attributes.
+`remove()` deletes only a regular file. It throws when the file is missing.
+
+<a id="propagate-failures"></a>
+
+## Failures
+
+Each method throws. A missing file is an error, not an empty result. See [Errors](/docs/cabinet-swift/documentation/errors/). All I/O is synchronous, so run large or slow operations away from the main thread.
+
+## Related
+
+- <a id="enumerate-and-move"></a>[List, measure, and delete directories](/docs/cabinet-swift/documentation/directories/)
+- [Save Codable values as JSON](/docs/cabinet-swift/documentation/json/)
+- [Read metadata and protect files](/docs/cabinet-swift/documentation/metadata/)
+- <a id="create-and-extract-an-archive"></a>[Create and extract ZIP archives](/docs/cabinet-swift/documentation/archives/)
+- <a id="migrate-from-swiftlibs"></a>[Migrate from SwiftLibs](/docs/cabinet-swift/documentation/migrating-from-swiftlibs/)
